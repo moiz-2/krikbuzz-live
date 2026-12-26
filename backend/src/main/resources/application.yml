@@ -43,3 +43,10 @@ app:
     enabled: ${APP_SIMULATOR_ENABLED:true}
     rate-ms: ${APP_SIMULATOR_RATE_MS:3000}
     demo-overs-per-innings: ${APP_DEMO_OVERS_PER_INNINGS:5}
+  realtime:
+    redis-enabled: ${APP_REALTIME_REDIS_ENABLED:true}
+    heartbeat-interval-ms: ${APP_REALTIME_HEARTBEAT_INTERVAL_MS:25000}
+    heartbeat-timeout-ms: ${APP_REALTIME_HEARTBEAT_TIMEOUT_MS:65000}
+    send-time-limit-ms: ${APP_REALTIME_SEND_TIME_LIMIT_MS:2000}
+    send-buffer-size-bytes: ${APP_REALTIME_SEND_BUFFER_SIZE_BYTES:524288}
+    max-replay-buffer-size: ${APP_REALTIME_MAX_REPLAY_BUFFER_SIZE:1024}

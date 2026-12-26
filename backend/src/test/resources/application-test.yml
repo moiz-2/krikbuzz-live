@@ -30,3 +30,10 @@ app:
     enabled: false
     rate-ms: 3000
     demo-overs-per-innings: 5
+  realtime:
+    redis-enabled: false
+    heartbeat-interval-ms: 25000
+    heartbeat-timeout-ms: 65000
+    send-time-limit-ms: 2000
+    send-buffer-size-bytes: 524288
+    max-replay-buffer-size: 1024
