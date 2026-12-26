@@ -382,7 +382,8 @@ class MatchWebSocketHubTest {
                         sendTimeLimitMs,
                         sendBufferSizeBytes,
                         maxReplayBufferSize
-                )
+                ),
+                null
         );
     }
 

@@ -50,3 +50,12 @@ app:
     send-time-limit-ms: ${APP_REALTIME_SEND_TIME_LIMIT_MS:2000}
     send-buffer-size-bytes: ${APP_REALTIME_SEND_BUFFER_SIZE_BYTES:524288}
     max-replay-buffer-size: ${APP_REALTIME_MAX_REPLAY_BUFFER_SIZE:1024}
+  chat:
+    rate-limit-max-messages: ${APP_CHAT_RATE_LIMIT_MAX_MESSAGES:5}
+    rate-limit-window-ms: ${APP_CHAT_RATE_LIMIT_WINDOW_MS:10000}
+    max-message-length: ${APP_CHAT_MAX_MESSAGE_LENGTH:500}
+    default-history-limit: ${APP_CHAT_DEFAULT_HISTORY_LIMIT:50}
+    max-history-limit: ${APP_CHAT_MAX_HISTORY_LIMIT:100}
+    moderation-timeout-ms: ${APP_CHAT_MODERATION_TIMEOUT_MS:2000}
+    moderation-model: ${APP_CHAT_MODERATION_MODEL:gemini-3.5-flash-lite}
+    moderation-base-url: ${APP_CHAT_MODERATION_BASE_URL:https://generativelanguage.googleapis.com}

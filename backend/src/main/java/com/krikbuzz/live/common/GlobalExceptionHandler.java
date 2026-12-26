@@ -1,8 +1,11 @@
 package com.krikbuzz.live.common;
 
+import com.krikbuzz.live.chat.ChatModerationException;
+import com.krikbuzz.live.chat.ChatRateLimitException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -24,6 +27,21 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleApiException(ApiException ex) {
         return ResponseEntity.status(ex.getStatus())
                 .body(Map.of("error", ex.getMessage()));
+    }
+
+    @ExceptionHandler(ChatRateLimitException.class)
+    public ResponseEntity<Map<String, Object>> handleChatRateLimit(ChatRateLimitException ex) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, Long.toString(ex.getRetryAfterSeconds()))
+                .body(Map.of("error", ex.getMessage()));
+    }
+
+    @ExceptionHandler(ChatModerationException.class)
+    public ResponseEntity<Map<String, Object>> handleChatModeration(ChatModerationException ex) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("error", ex.getMessage());
+        body.put("reason", ex.getReason());
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(body);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
