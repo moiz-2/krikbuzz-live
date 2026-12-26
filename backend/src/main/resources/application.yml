@@ -32,6 +32,15 @@ app:
   ai:
     mock: ${APP_AI_MOCK:false}
     gemini-api-key: ${GEMINI_API_KEY:}
+    model: ${APP_AI_MODEL:gemini-3.5-flash-lite}
+    base-url: ${APP_AI_BASE_URL:https://generativelanguage.googleapis.com}
+    commentary-enabled: ${APP_AI_COMMENTARY_ENABLED:true}
+    commentary-async: ${APP_AI_COMMENTARY_ASYNC:true}
+    commentary-timeout-ms: ${APP_AI_COMMENTARY_TIMEOUT_MS:4000}
+    qa-timeout-ms: ${APP_AI_QA_TIMEOUT_MS:5000}
+    qa-max-question-length: ${APP_AI_QA_MAX_QUESTION_LENGTH:500}
+    qa-rate-limit-max-requests: ${APP_AI_QA_RATE_LIMIT_MAX_REQUESTS:0}
+    qa-rate-limit-window-ms: ${APP_AI_QA_RATE_LIMIT_WINDOW_MS:60000}
   jwt:
     secret: ${JWT_SECRET:}
     expiration-ms: ${JWT_EXPIRATION_MS:86400000}

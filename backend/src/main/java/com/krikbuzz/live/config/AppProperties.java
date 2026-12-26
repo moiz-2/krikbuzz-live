@@ -1,6 +1,7 @@
 package com.krikbuzz.live.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.ConstructorBinding;
 
 @ConfigurationProperties(prefix = "app")
 public record AppProperties(
@@ -11,7 +12,116 @@ public record AppProperties(
         Realtime realtime,
         Chat chat
 ) {
-    public record Ai(boolean mock, String geminiApiKey) {}
+    public record Ai(
+            boolean mock,
+            String geminiApiKey,
+            String model,
+            String baseUrl,
+            Boolean commentaryEnabled,
+            Boolean commentaryAsync,
+            Long commentaryTimeoutMs,
+            Long qaTimeoutMs,
+            Integer qaMaxQuestionLength,
+            Integer qaRateLimitMaxRequests,
+            Long qaRateLimitWindowMs
+    ) {
+        public static final String DEFAULT_MODEL = "gemini-3.5-flash-lite";
+        public static final String DEFAULT_BASE_URL = "https://generativelanguage.googleapis.com";
+        public static final boolean DEFAULT_COMMENTARY_ENABLED = true;
+        public static final boolean DEFAULT_COMMENTARY_ASYNC = true;
+        public static final long DEFAULT_COMMENTARY_TIMEOUT_MS = 4_000L;
+        public static final long DEFAULT_QA_TIMEOUT_MS = 5_000L;
+        public static final int DEFAULT_QA_MAX_QUESTION_LENGTH = 500;
+        public static final int DEFAULT_QA_RATE_LIMIT_MAX_REQUESTS = 0;
+        public static final long DEFAULT_QA_RATE_LIMIT_WINDOW_MS = 60_000L;
+
+        @ConstructorBinding
+        public Ai {
+        }
+
+        public Ai(boolean mock, String geminiApiKey) {
+            this(
+                    mock,
+                    geminiApiKey,
+                    DEFAULT_MODEL,
+                    DEFAULT_BASE_URL,
+                    DEFAULT_COMMENTARY_ENABLED,
+                    DEFAULT_COMMENTARY_ASYNC,
+                    DEFAULT_COMMENTARY_TIMEOUT_MS,
+                    DEFAULT_QA_TIMEOUT_MS,
+                    DEFAULT_QA_MAX_QUESTION_LENGTH,
+                    DEFAULT_QA_RATE_LIMIT_MAX_REQUESTS,
+                    DEFAULT_QA_RATE_LIMIT_WINDOW_MS
+            );
+        }
+
+        public String effectiveApiKey() {
+            return geminiApiKey == null ? "" : geminiApiKey.trim();
+        }
+
+        public String effectiveModel() {
+            return model == null || model.isBlank() ? DEFAULT_MODEL : model.trim();
+        }
+
+        public String effectiveBaseUrl() {
+            String base = baseUrl == null || baseUrl.isBlank() ? DEFAULT_BASE_URL : baseUrl.trim();
+            return base.endsWith("/") ? base.substring(0, base.length() - 1) : base;
+        }
+
+        public boolean isCommentaryEnabled() {
+            return commentaryEnabled == null ? DEFAULT_COMMENTARY_ENABLED : commentaryEnabled;
+        }
+
+        public boolean isCommentaryAsync() {
+            return commentaryAsync == null ? DEFAULT_COMMENTARY_ASYNC : commentaryAsync;
+        }
+
+        public long effectiveCommentaryTimeoutMs() {
+            return commentaryTimeoutMs == null || commentaryTimeoutMs <= 0
+                    ? DEFAULT_COMMENTARY_TIMEOUT_MS
+                    : commentaryTimeoutMs;
+        }
+
+        public long effectiveQaTimeoutMs() {
+            return qaTimeoutMs == null || qaTimeoutMs <= 0
+                    ? DEFAULT_QA_TIMEOUT_MS
+                    : qaTimeoutMs;
+        }
+
+        public int effectiveQaMaxQuestionLength() {
+            return qaMaxQuestionLength == null || qaMaxQuestionLength <= 0
+                    ? DEFAULT_QA_MAX_QUESTION_LENGTH
+                    : qaMaxQuestionLength;
+        }
+
+        public int effectiveQaRateLimitMaxRequests() {
+            return qaRateLimitMaxRequests == null || qaRateLimitMaxRequests < 0
+                    ? DEFAULT_QA_RATE_LIMIT_MAX_REQUESTS
+                    : qaRateLimitMaxRequests;
+        }
+
+        public long effectiveQaRateLimitWindowMs() {
+            return qaRateLimitWindowMs == null || qaRateLimitWindowMs <= 0
+                    ? DEFAULT_QA_RATE_LIMIT_WINDOW_MS
+                    : qaRateLimitWindowMs;
+        }
+
+        public static Ai defaults() {
+            return new Ai(
+                    false,
+                    "",
+                    DEFAULT_MODEL,
+                    DEFAULT_BASE_URL,
+                    DEFAULT_COMMENTARY_ENABLED,
+                    DEFAULT_COMMENTARY_ASYNC,
+                    DEFAULT_COMMENTARY_TIMEOUT_MS,
+                    DEFAULT_QA_TIMEOUT_MS,
+                    DEFAULT_QA_MAX_QUESTION_LENGTH,
+                    DEFAULT_QA_RATE_LIMIT_MAX_REQUESTS,
+                    DEFAULT_QA_RATE_LIMIT_WINDOW_MS
+            );
+        }
+    }
 
     public record Jwt(String secret, long expirationMs) {}
 
@@ -160,6 +270,10 @@ public record AppProperties(
                     DEFAULT_MAX_REPLAY_BUFFER_SIZE
             );
         }
+    }
+
+    public Ai effectiveAi() {
+        return ai != null ? ai : Ai.defaults();
     }
 
     public Realtime effectiveRealtime() {

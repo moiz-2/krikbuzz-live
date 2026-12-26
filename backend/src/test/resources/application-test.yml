@@ -19,6 +19,10 @@ spring:
 app:
   ai:
     mock: true
+    commentary-enabled: false
+    commentary-async: true
+    qa-max-question-length: 500
+    qa-rate-limit-max-requests: 0
   jwt:
     secret: test-jwt-secret-key-for-krikbuzz-live-phase1-hs256
     expiration-ms: 3600000

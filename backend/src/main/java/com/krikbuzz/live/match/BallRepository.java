@@ -1,6 +1,7 @@
 package com.krikbuzz.live.match;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -32,4 +33,24 @@ public interface BallRepository extends JpaRepository<Ball, Long> {
 
     @Query("SELECT COALESCE(MAX(b.seq), 0) FROM Ball b WHERE b.matchId = :matchId")
     int findMaxSeqByMatchId(@Param("matchId") String matchId);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+            UPDATE Ball b
+            SET b.commentary = :commentary
+            WHERE b.id = :ballId
+              AND b.matchId = :matchId
+              AND b.cycleNumber = :cycleNumber
+              AND (b.commentary IS NULL OR TRIM(b.commentary) = '')
+              AND EXISTS (
+                  SELECT 1 FROM Match m
+                  WHERE m.id = :matchId AND m.currentCycle = :cycleNumber
+              )
+            """)
+    int updateCommentaryIfBlankInCurrentCycle(
+            @Param("ballId") Long ballId,
+            @Param("matchId") String matchId,
+            @Param("cycleNumber") int cycleNumber,
+            @Param("commentary") String commentary
+    );
 }

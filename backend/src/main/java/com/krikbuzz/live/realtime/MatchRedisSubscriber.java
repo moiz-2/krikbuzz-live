@@ -42,7 +42,10 @@ public class MatchRedisSubscriber implements MessageListener {
             JsonNode root = objectMapper.readTree(payloadJson);
             String type = root != null ? root.path("type").asText("") : "";
             Integer seq = null;
-            if (root != null && root.hasNonNull("seq") && root.get("seq").canConvertToInt()) {
+            if (RealtimeEventType.BALL.equals(type)
+                    && root != null
+                    && root.hasNonNull("seq")
+                    && root.get("seq").canConvertToInt()) {
                 seq = root.get("seq").intValue();
             }
 
