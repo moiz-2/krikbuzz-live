@@ -6,11 +6,14 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public record AppProperties(
         Ai ai,
         Jwt jwt,
-        Admin admin
+        Admin admin,
+        Simulator simulator
 ) {
     public record Ai(boolean mock, String geminiApiKey) {}
 
     public record Jwt(String secret, long expirationMs) {}
 
     public record Admin(String email, String password, String name) {}
+
+    public record Simulator(boolean enabled, long rateMs, int demoOversPerInnings) {}
 }

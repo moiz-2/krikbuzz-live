@@ -39,3 +39,7 @@ app:
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}
     name: ${ADMIN_NAME:Admin}
+  simulator:
+    enabled: ${APP_SIMULATOR_ENABLED:true}
+    rate-ms: ${APP_SIMULATOR_RATE_MS:3000}
+    demo-overs-per-innings: ${APP_DEMO_OVERS_PER_INNINGS:5}

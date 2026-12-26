@@ -26,3 +26,7 @@ app:
     email: admin@krikbuzz.local
     password: AdminTestPassword123!
     name: Test Admin
+  simulator:
+    enabled: false
+    rate-ms: 3000
+    demo-overs-per-innings: 5
