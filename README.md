@@ -8,13 +8,13 @@ Real-time cricket match centre with ball-by-ball WebSocket streaming, gapless re
 
 ```mermaid
 flowchart LR
-    Browser["Browser / PWA (React + Vite)"] -->|"HTTP :3000 -> :80"| Nginx["Frontend Container (Nginx)"]
-    Nginx -->|"Static SPA / PWA"| Browser
-    Nginx -->|"/api/* proxy"| Backend["Backend (Spring Boot 3.4 / Java 21)"]
-    Nginx -->|"/ws Upgrade proxy (3600s timeout)"| Backend
-    Backend --> PG["PostgreSQL 16 (Flyway)"]
-    Backend <-->|"Redis Pub/Sub + Rate Limit"| Redis["Redis 7"]
-    Backend -.->|"Async AI (when APP_AI_MOCK=false)"| Gemini["Gemini API"]
+  Browser["Browser / PWA (React + Vite)"] -->|"HTTP 3000 to 80"| Nginx["Frontend Container (Nginx)"]
+  Nginx -->|"Static SPA / PWA"| Browser
+  Nginx -->|"/api/ proxy"| Backend["Backend (Spring Boot 3.4 / Java 21)"]
+  Nginx -->|"/ws Upgrade proxy, 3600s timeout"| Backend
+  Backend --> PG["PostgreSQL 16 (Flyway)"]
+  Backend <-->|"Redis Pub/Sub + Rate Limit"| Redis["Redis 7"]
+  Backend -->|"Async AI when APP_AI_MOCK=false"| Gemini["Gemini API"]
 ```
 
 - **Backend (`/backend`)**: Java 21, Spring Boot 3.4 (Virtual Threads enabled), PostgreSQL 16 + Flyway, Redis 7 Pub/Sub (`krikbuzz:match:<matchId>`) & Lua sliding-window chat rate limiter, Spring Security + JJWT (`FAN` and `ADMIN` roles).
