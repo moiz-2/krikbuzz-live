@@ -16,6 +16,20 @@ public interface BallRepository extends JpaRepository<Ball, Long> {
 
     List<Ball> findByMatchIdAndCycleNumberAndInningsOrderBySeqAsc(String matchId, int cycleNumber, int innings);
 
+    List<Ball> findByMatchIdAndCycleNumberAndInningsAndOverNumberOrderBySeqAsc(
+            String matchId,
+            int cycleNumber,
+            int innings,
+            int overNumber
+    );
+
+    boolean existsByMatchIdAndCycleNumberAndInningsAndOverNumberGreaterThanEqual(
+            String matchId,
+            int cycleNumber,
+            int innings,
+            int overNumber
+    );
+
     @Query("SELECT COALESCE(MAX(b.seq), 0) FROM Ball b WHERE b.matchId = :matchId")
     int findMaxSeqByMatchId(@Param("matchId") String matchId);
 }

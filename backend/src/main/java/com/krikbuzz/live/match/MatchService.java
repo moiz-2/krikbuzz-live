@@ -26,7 +26,7 @@ import java.util.Optional;
 public class MatchService {
 
     public static final String DEMO_MATCH_ID = "demo";
-    private static final int MAX_WICKETS = 10;
+    public static final int MAX_WICKETS = 10;
 
     private final MatchRepository matchRepository;
     private final BallRepository ballRepository;
@@ -368,7 +368,7 @@ public class MatchService {
         );
     }
 
-    private static boolean isInningsOver(List<Ball> inningsBalls, int maxLegalBalls, Integer targetToBeat) {
+    public static boolean isInningsOver(List<Ball> inningsBalls, int maxLegalBalls, Integer targetToBeat) {
         if (countLegalBalls(inningsBalls) >= maxLegalBalls) {
             return true;
         }
