@@ -92,6 +92,7 @@ public class SecurityConfig {
         ));
         apiConfig.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         apiConfig.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
+        apiConfig.setExposedHeaders(List.of("Retry-After"));
         apiConfig.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
