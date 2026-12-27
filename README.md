@@ -24,6 +24,28 @@ flowchart LR
 
 ---
 
+## Architecture Decisions
+
+### 1. Gapless, Duplicate-Free Reconnect Replay
+- Every persisted delivery gets a monotonically increasing sequence number (`seq`) enforced by a database `UNIQUE (match_id, seq)` constraint (`uq_balls_match_seq`).
+- On reconnect, the client opens `/ws?matchId=<id>&since=<lastBallSeq>`. `MatchWebSocketHub` registers the session **before** querying PostgreSQL for all balls with `seq > since` ordered `ASC`, so live events arriving during replay are buffered in `MatchSessionState` and flushed after replay finishes.
+- The client only advances its cursor on `"ball"` frames (ignoring async `"commentary"`, `"chat"`, and `"leaderboard"` frames) and deduplicates incoming `"ball"` frames by `seq` so any overlap at the replay-to-live handoff never creates duplicates or skips a delivery.
+
+### 2. Preventing AI Hallucinations in "Ask the Match"
+- `POST /api/matches/:id/ask` never lets the LLM answer from open-ended memory. The backend first aggregates authoritative match statistics directly from PostgreSQL (scorecard, batting/bowling leaders, extras, over summaries) and injects only that structured context into `<MATCH_SNAPSHOT>...</MATCH_SNAPSHOT>` alongside the untrusted `<USER_QUESTION>...</USER_QUESTION>`.
+- The system prompt strictly instructs the model to answer solely from the supplied match figures and explicitly refuse when a question asks for data not present in the database.
+- Commentary generation runs asynchronously on virtual threads after transaction commit (`BallCommentaryListener` listening to post-commit `BallSavedEvent`). When `APP_AI_MOCK=true`, or on **any** `CommentaryGenerator` / `GeminiGenerateContentClient` failure (blank API key, blank response, timeout/interruption, or any non-2xx HTTP status including `429`), it falls back to deterministic mock commentary so external LLM failures never block ball persistence or WebSocket broadcast.
+
+### 3. What Breaks First at 100,000 Concurrent Fans (and How to Scale It)
+- **First bottleneck — Single-node WebSocket memory, file descriptors & fan-out CPU:** One JVM instance hits OS socket limits (`ulimit`), TCP buffer memory, and JSON serialization overhead when pushing to 100k sockets simultaneously.
+  - *Mitigation:* Horizontally scale stateless WebSocket gateway instances behind an L4/L7 load balancer, serialize each match frame once per instance (shared payload buffer), and route via Redis Pub/Sub (already wired via `krikbuzz:match:<matchId>`).
+- **Second bottleneck — Reconnect thundering herd on PostgreSQL:** After a brief network blip, tens of thousands of reconnecting clients firing `GET/WS ?since=<seq>` queries will saturate PostgreSQL connections.
+  - *Mitigation:* Keep a hot ring buffer of recent match deliveries in Redis (e.g., Redis Streams or Sorted Set keyed by `seq`) so replay reads hit memory first and only fall back to PostgreSQL on cold misses.
+- **Third bottleneck — Hot-channel Redis Pub/Sub egress:** A single Redis node fanning out every chat and ball event to dozens of WS gateway nodes saturates single-threaded Redis CPU and network I/O.
+  - *Mitigation:* Move high-volume fan-out to Redis Cluster Sharded Pub/Sub or Kafka partitioned by `matchId`, and separate critical `"ball"` traffic from bursty `"chat"` traffic.
+
+---
+
 ## Repository Layout
 
 | Path | Description |
