@@ -22,6 +22,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 
 import java.io.IOException;
 import java.util.List;
@@ -31,6 +32,35 @@ import java.util.Map;
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
+
+    private static final String[] PUBLIC_STATIC_PATTERNS = {
+            "/",
+            "/index.html",
+            "/assets/**",
+            "/manifest.webmanifest",
+            "/sw.js",
+            "/registerSW.js",
+            "/workbox-*.js",
+            "/favicon.ico",
+            "/*.png",
+            "/*.svg"
+    };
+
+    private static final RequestMatcher SPA_ROUTE_MATCHER = request -> {
+        String method = request.getMethod();
+        if (!HttpMethod.GET.matches(method) && !HttpMethod.HEAD.matches(method)) {
+            return false;
+        }
+        String path = request.getRequestURI();
+        String contextPath = request.getContextPath();
+        if (contextPath != null && !contextPath.isEmpty() && path.startsWith(contextPath)) {
+            path = path.substring(contextPath.length());
+        }
+        if (path.equals("/api") || path.startsWith("/api/") || path.equals("/ws") || path.startsWith("/ws/")) {
+            return false;
+        }
+        return !SpaWebConfig.SpaPathResourceResolver.hasFileExtensionOrDotSegment(path);
+    };
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -59,6 +89,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/matches/*/ask").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/matches/*/simulate").hasRole("ADMIN")
+                        .requestMatchers("/api", "/api/**", "/ws/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, PUBLIC_STATIC_PATTERNS).permitAll()
+                        .requestMatchers(HttpMethod.HEAD, PUBLIC_STATIC_PATTERNS).permitAll()
+                        .requestMatchers(SPA_ROUTE_MATCHER).permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
@@ -78,18 +112,17 @@ public class SecurityConfig {
     }
 
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+    public CorsConfigurationSource corsConfigurationSource(AppProperties appProperties) {
+        List<String> allowedOrigins = appProperties.effectiveCors().effectiveAllowedOrigins();
+
         CorsConfiguration wsConfig = new CorsConfiguration();
-        wsConfig.setAllowedOriginPatterns(List.of("*"));
+        wsConfig.setAllowedOriginPatterns(allowedOrigins);
         wsConfig.setAllowedMethods(List.of("GET", "OPTIONS"));
         wsConfig.setAllowedHeaders(List.of("*"));
         wsConfig.setAllowCredentials(false);
 
         CorsConfiguration apiConfig = new CorsConfiguration();
-        apiConfig.setAllowedOriginPatterns(List.of(
-                "http://localhost:*",
-                "http://127.0.0.1:*"
-        ));
+        apiConfig.setAllowedOriginPatterns(allowedOrigins);
         apiConfig.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         apiConfig.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
         apiConfig.setExposedHeaders(List.of("Retry-After"));

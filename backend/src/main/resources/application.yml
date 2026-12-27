@@ -68,3 +68,5 @@ app:
     moderation-timeout-ms: ${APP_CHAT_MODERATION_TIMEOUT_MS:2000}
     moderation-model: ${APP_CHAT_MODERATION_MODEL:gemini-3.5-flash-lite}
     moderation-base-url: ${APP_CHAT_MODERATION_BASE_URL:https://generativelanguage.googleapis.com}
+  cors:
+    allowed-origins: "${APP_CORS_ALLOWED_ORIGINS:http://localhost:*,http://127.0.0.1:*,https://*.up.railway.app}"

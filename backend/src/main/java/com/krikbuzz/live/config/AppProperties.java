@@ -3,6 +3,9 @@ package com.krikbuzz.live.config;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.ConstructorBinding;
 
+import java.util.List;
+import java.util.Objects;
+
 @ConfigurationProperties(prefix = "app")
 public record AppProperties(
         Ai ai,
@@ -10,8 +13,23 @@ public record AppProperties(
         Admin admin,
         Simulator simulator,
         Realtime realtime,
-        Chat chat
+        Chat chat,
+        Cors cors
 ) {
+    @ConstructorBinding
+    public AppProperties {
+    }
+
+    public AppProperties(
+            Ai ai,
+            Jwt jwt,
+            Admin admin,
+            Simulator simulator,
+            Realtime realtime,
+            Chat chat
+    ) {
+        this(ai, jwt, admin, simulator, realtime, chat, Cors.defaults());
+    }
     public record Ai(
             boolean mock,
             String geminiApiKey,
@@ -272,6 +290,31 @@ public record AppProperties(
         }
     }
 
+    public record Cors(List<String> allowedOrigins) {
+        public static final List<String> DEFAULT_ALLOWED_ORIGINS = List.of(
+                "http://localhost:*",
+                "http://127.0.0.1:*",
+                "https://*.up.railway.app"
+        );
+
+        public List<String> effectiveAllowedOrigins() {
+            if (allowedOrigins == null || allowedOrigins.isEmpty()) {
+                return DEFAULT_ALLOWED_ORIGINS;
+            }
+            List<String> cleaned = allowedOrigins.stream()
+                    .filter(Objects::nonNull)
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty())
+                    .map(s -> s.endsWith("/") ? s.substring(0, s.length() - 1) : s)
+                    .toList();
+            return cleaned.isEmpty() ? DEFAULT_ALLOWED_ORIGINS : cleaned;
+        }
+
+        public static Cors defaults() {
+            return new Cors(DEFAULT_ALLOWED_ORIGINS);
+        }
+    }
+
     public Ai effectiveAi() {
         return ai != null ? ai : Ai.defaults();
     }
@@ -282,5 +325,9 @@ public record AppProperties(
 
     public Chat effectiveChat() {
         return chat != null ? chat : Chat.defaults();
+    }
+
+    public Cors effectiveCors() {
+        return cors != null ? cors : Cors.defaults();
     }
 }

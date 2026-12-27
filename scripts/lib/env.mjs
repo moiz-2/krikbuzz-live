@@ -142,7 +142,10 @@ export function sleep(ms) {
 }
 
 export function toWsBaseUrl(httpBaseUrl) {
-  return httpBaseUrl.replace(/\/+$/, '').replace(/^http/i, 'ws');
+  return httpBaseUrl
+    .replace(/\/+$/, '')
+    .replace(/^https:\/\//i, 'wss://')
+    .replace(/^http:\/\//i, 'ws://');
 }
 
 export function printTable(title, rows) {
